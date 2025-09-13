@@ -1,0 +1,100 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@example.com",
+      "password": "$2a$10$N9qo8uLOickgx2ZMRZoMy.MH1J4dF/2JQ4Jz5X5k0Qx3zYdTJ3X2y",
+      "role": "ADMIN"
+    },
+    {
+      "id": "1757747732014",
+      "name": "liz",
+      "email": "lizgondie@gmail.com",
+      "password": "12345678",
+      "role": "user",
+      "createdAt": "2025-09-13T07:15:32.014Z"
+    },
+    {
+      "id": "1757747827905",
+      "name": "liz",
+      "email": "lizzie@gmail.com",
+      "password": "123456789",
+      "role": "user",
+      "createdAt": "2025-09-13T07:17:07.905Z"
+    },
+    {
+      "id": "1757748151680",
+      "name": "lyn",
+      "email": "lyn@gmail.com",
+      "password": "123456789",
+      "role": "user",
+      "createdAt": "2025-09-13T07:22:31.680Z"
+    },
+    {
+      "id": "1757748475082",
+      "name": "zoe",
+      "email": "zoe@gmail.com",
+      "password": "1234567",
+      "role": "user",
+      "createdAt": "2025-09-13T07:27:55.082Z"
+    },
+    {
+      "id": "1757777186076",
+      "name": "john",
+      "email": "JOHN@gmail.com",
+      "password": "12345678910",
+      "role": "user",
+      "createdAt": "2025-09-13T15:26:26.077Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "ENTRADA"
+    },
+    {
+      "id": 2,
+      "name": "PRINCIPAL"
+    },
+    {
+      "id": 3,
+      "name": "POSTRE"
+    }
+  ],
+  "platos": [
+    {
+      "id": 1,
+      "name": "Ceviche Clásico",
+      "description": "Pescado fresco marinado en limón con cebolla y ají limo",
+      "price": 25.9,
+      "categoryId": 1,
+      "available": true,
+      "createdAt": "2025-09-12T23:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Lomo Saltado",
+      "description": "Trozos de lomo de res salteados con cebolla, tomate y papas fritas",
+      "price": 32.5,
+      "categoryId": 2,
+      "available": true,
+      "createdAt": "2025-09-12T23:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Suspiro a la Limeña",
+      "description": "Postre tradicional peruano a base de manjar blanco y merengue",
+      "price": 15,
+      "categoryId": 3,
+      "available": true,
+      "createdAt": "2025-09-12T23:00:00.000Z"
+    },
+    {
+      "name": "chancho al palo ",
+      "description": "chancho condimentado dorado a la parrilla ,con papas nativas,camote frito ,ensalada y su pan frases",
+      "price": 20,
+      "category": "ENTRADA",
+      "id": 4
+    }
+  ]
+}

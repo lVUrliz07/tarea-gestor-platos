@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú del Restaurante</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">Menú del Restaurante</h1>
+        
+        <!-- Botones de autenticación -->
+        <div id="auth-buttons" class="text-center mb-8">
+            <button onclick="showLogin()" class="bg-blue-500 text-white px-4 py-2 rounded mr-2">Iniciar Sesión</button>
+            <button onclick="showRegister()" class="bg-green-500 text-white px-4 py-2 rounded">Registrarse</button>
+        </div>
+
+        <!-- Botón para agregar plato (solo visible cuando se inicia sesión) -->
+        <div id="user-menu" class="hidden text-center mb-8">
+            <button onclick="showAddDish()" class="bg-purple-500 text-white px-4 py-2 rounded mb-4">Agregar Plato</button>
+            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded ml-2">Cerrar Sesión</button>
+        </div>
+
+        <!-- Lista de platos -->
+        <div id="dishes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Los platos se cargarán aquí dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Modal de Login -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-4">Iniciar Sesión</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Email:</label>
+                    <input type="email" id="login-email" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Contraseña:</label>
+                    <input type="password" id="login-password" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="hideModal('login-modal')" 
+                            class="px-4 py-2 text-gray-600">Cancelar</button>
+                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">
+                        Iniciar Sesión
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Registro -->
+    <div id="register-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-4">Registrarse</h2>
+            <form onsubmit="handleRegister(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nombre:</label>
+                    <input type="text" id="register-name" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Email:</label>
+                    <input type="email" id="register-email" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Contraseña:</label>
+                    <input type="password" id="register-password" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="hideModal('register-modal')" 
+                            class="px-4 py-2 text-gray-600">Cancelar</button>
+                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">
+                        Registrarse
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para agregar plato -->
+    <div id="add-dish-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-4">Agregar Plato</h2>
+            <form onsubmit="handleAddDish(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nombre:</label>
+                    <input type="text" id="dish-name" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Descripción:</label>
+                    <textarea id="dish-description" 
+                             class="w-full p-2 border rounded"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Precio:</label>
+                    <input type="number" id="dish-price" step="0.01" required 
+                           class="w-full p-2 border rounded">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Categoría:</label>
+                    <select id="dish-category" class="w-full p-2 border rounded">
+                        <option value="ENTRADA">Entrada</option>
+                        <option value="PRINCIPAL" selected>Plato Principal</option>
+                        <option value="POSTRE">Postre</option>
+                        <option value="BEBIDA">Bebida</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="hideModal('add-dish-modal')" 
+                            class="px-4 py-2 text-gray-600">Cancelar</button>
+                    <button type="submit" class="bg-purple-500 text-white px-4 py-2 rounded">
+                        Guardar Plato
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading" class="loading">
+        <div class="bg-white p-6 rounded-lg shadow-lg">
+            <div class="flex items-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mr-3"></div>
+                <span>Cargando...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001';
+        let currentUser = null;
+
+        // Funciones para mostrar/ocultar modales
+        function showLogin() {
+            hideAllModals();
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function showRegister() {
+            hideAllModals();
+            document.getElementById('register-modal').classList.remove('hidden');
+        }
+
+        function showAddDish() {
+            hideAllModals();
+            document.getElementById('add-dish-modal').classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function hideAllModals() {
+            document.querySelectorAll('[id$="-modal"]').forEach(modal => {
+                modal.classList.add('hidden');
+            });
+        }
+
+        // Mostrar/ocultar loading
+        function showLoading(show = true) {
+            const loading = document.getElementById('loading');
+            loading.classList.toggle('active', show);
+        }
+
+        // Mostrar notificación
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-md shadow-lg text-white font-medium ${
+                type === 'error' ? 'bg-red-500' : 
+                type === 'success' ? 'bg-green-500' : 
+                'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Eliminar la notificación después de 3 segundos
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Verificar autenticación
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const authButtons = document.getElementById('auth-buttons');
+            const userMenu = document.getElementById('user-menu');
+            const usernameSpan = document.getElementById('username');
+            
+            if (token) {
+                currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+                if (authButtons) authButtons.classList.add('hidden');
+                if (userMenu) userMenu.classList.remove('hidden');
+                if (usernameSpan && currentUser) usernameSpan.textContent = currentUser.name || 'Usuario';
+            } else {
+                if (authButtons) authButtons.classList.remove('hidden');
+                if (userMenu) userMenu.classList.add('hidden');
+            }
+        }
+
+        // Cargar platos
+        async function loadDishes() {
+            const container = document.getElementById('dishes-container');
+            if (!container) return;
+
+            showLoading(true);
+            
+            try {
+                const response = await fetch(`${API_URL}/platos`);
+                if (!response.ok) throw new Error('Error al cargar los platos');
+                
+                const dishes = await response.json();
+                
+                if (dishes.length === 0) {
+                    container.innerHTML = '<p class="col-span-3 text-center text-gray-500">No hay platos disponibles.</p>';
+                    return;
+                }
+                
+                container.innerHTML = dishes.map(dish => `
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">${dish.name || 'Sin nombre'}</h3>
+                                    <span class="inline-block mt-1 px-2 py-1 text-xs font-semibold rounded-full 
+                                        ${dish.category === 'ENTRADA' ? 'bg-blue-100 text-blue-800' : 
+                                          dish.category === 'PRINCIPAL' ? 'bg-green-100 text-green-800' : 
+                                          'bg-purple-100 text-purple-800'}">
+                                        ${getCategoryName(dish.category || 'OTRO')}
+                                    </span>
+                                </div>
+                                <span class="text-lg font-bold text-green-600">S/. ${dish.price ? parseFloat(dish.price).toFixed(2) : '0.00'}</span>
+                            </div>
+                            <p class="mt-3 text-gray-600 text-sm">${dish.description || 'Sin descripción'}</p>
+                            ${currentUser ? `
+                            <div class="mt-4 pt-3 border-t border-gray-100 flex justify-end space-x-2">
+                                <button onclick="deleteDish('${dish.id || dish._id}', event)" 
+                                        class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                    Eliminar
+                                </button>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error al cargar platos:', error);
+                showNotification('Error al cargar el menú', 'error');
+                container.innerHTML = `
+                    <div class="col-span-3 text-center">
+                        <p class="text-red-500">Error al cargar el menú</p>
+                        <button onclick="loadDishes()" class="mt-2 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">
+                            Reintentar
+                        </button>
+                    </div>`;
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Iniciar sesión
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const button = event.target.querySelector('button[type="submit"]');
+            
+            try {
+                // Validación básica
+                if (!email || !password) {
+                    showNotification('Por favor completa todos los campos', 'error');
+                    return;
+                }
+                
+                // Deshabilitar botón
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.innerHTML = '<span class="animate-spin">↻</span> Iniciando...';
+                
+                // Realizar petición
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Guardar token y datos del usuario
+                    localStorage.setItem('token', data.access_token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    // Actualizar UI
+                    checkAuth();
+                    loadDishes();
+                    
+                    // Cerrar modal y mostrar notificación
+                    hideModal('login-modal');
+                    showNotification('¡Bienvenido! Has iniciado sesión correctamente.', 'success');
+                    
+                    // Resetear formulario
+                    event.target.reset();
+                } else {
+                    throw new Error(data.message || 'Error al iniciar sesión');
+                }
+            } catch (error) {
+                console.error('Error al iniciar sesión:', error);
+                showNotification(error.message || 'Error al iniciar sesión', 'error');
+            } finally {
+                // Restaurar botón
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalText || 'Iniciar Sesión';
+                }
+            }
+        }
+
+        // Registrarse
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const button = event.target.querySelector('button[type="submit"]');
+            
+            try {
+                // Validación básica
+                if (!name || !email || !password) {
+                    showNotification('Por favor completa todos los campos', 'error');
+                    return;
+                }
+                
+                // Deshabilitar botón
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.innerHTML = '<span class="animate-spin">↻</span> Registrando...';
+                
+                // Realizar petición
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Mostrar mensaje de éxito
+                    showNotification('¡Registro exitoso! Por favor inicia sesión.', 'success');
+                    
+                    // Cerrar modal de registro y abrir el de login
+                    hideModal('register-modal');
+                    showLogin();
+                    
+                    // Resetear formulario
+                    event.target.reset();
+                } else {
+                    throw new Error(data.message || 'Error al registrar usuario');
+                }
+            } catch (error) {
+                console.error('Error al registrar usuario:', error);
+                showNotification(error.message || 'Error al registrar usuario', 'error');
+            } finally {
+                // Restaurar botón
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalText || 'Registrarse';
+                }
+            }
+        }
+
+        // Agregar plato
+        async function handleAddDish(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('dish-name').value;
+            const description = document.getElementById('dish-description').value;
+            const price = parseFloat(document.getElementById('dish-price').value);
+            const category = document.getElementById('dish-category').value;
+            const button = event.target.querySelector('button[type="submit"]');
+            
+            // Validación básica
+            if (!name || isNaN(price) || !category) {
+                showNotification('Por favor completa los campos requeridos', 'error');
+                return;
+            }
+            
+            try {
+                // Deshabilitar botón
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.innerHTML = '<span class="animate-spin">↻</span> Guardando...';
+                
+                const token = localStorage.getItem('token');
+                if (!token) throw new Error('No estás autenticado');
+                
+                // Realizar petición
+                const response = await fetch(`${API_URL}/platos`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ 
+                        name, 
+                        description, 
+                        price, 
+                        category 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Actualizar lista de platos
+                    await loadDishes();
+                    
+                    // Cerrar modal y mostrar notificación
+                    hideModal('add-dish-modal');
+                    showNotification('Plato agregado correctamente', 'success');
+                    
+                    // Resetear formulario
+                    event.target.reset();
+                } else {
+                    throw new Error(data.message || 'Error al guardar el plato');
+                }
+            } catch (error) {
+                console.error('Error al guardar plato:', error);
+                showNotification(error.message || 'Error al guardar el plato', 'error');
+            } finally {
+                // Restaurar botón
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalText || 'Guardar Plato';
+                }
+            }
+        }
+
+        // Eliminar plato
+        async function deleteDish(id, event) {
+            if (event) event.stopPropagation();
+            
+            if (!confirm('¿Estás seguro de eliminar este plato?')) {
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) throw new Error('No estás autenticado');
+                
+                const response = await fetch(`${API_URL}/platos/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    // Actualizar lista de platos
+                    await loadDishes();
+                    showNotification('Plato eliminado correctamente', 'success');
+                } else {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.message || 'Error al eliminar el plato');
+                }
+            } catch (error) {
+                console.error('Error al eliminar plato:', error);
+                showNotification(error.message || 'Error al eliminar el plato', 'error');
+            }
+        }
+
+        // Cerrar sesión
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            currentUser = null;
+            
+            // Actualizar UI
+            checkAuth();
+            loadDishes();
+            
+            // Mostrar notificación
+            showNotification('Has cerrado sesión correctamente', 'info');
+        }
+
+        // Función auxiliar para obtener el nombre de la categoría
+        function getCategoryName(category) {
+            const categories = {
+                'ENTRADA': 'Entrada',
+                'PRINCIPAL': 'Plato Principal',
+                'POSTRE': 'Postre',
+                'BEBIDA': 'Bebida',
+                'OTRO': 'Otro'
+            };
+            return categories[category] || category;
+        }
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadDishes();
+            
+            // Cerrar modales al hacer clic fuera
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('fixed')) {
+                    hideAllModals();
+                }
+            });
+            
+            // Cerrar con tecla ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideAllModals();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
